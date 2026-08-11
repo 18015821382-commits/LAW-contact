@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1b4d3e" />
+  <title>合同审查工作台</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="合同审查工作台首页">
+        <span class="brand-mark" aria-hidden="true">审</span>
+        <span>合同审查工作台</span>
+      </a>
+      <div class="topbar-actions"><div class="connection-status" id="connection-status"><span class="status-dot"></span><span id="connection-label">正在检查连接状态</span></div><button class="config-button" id="open-config" type="button" title="配置扣子秘钥">配置</button></div>
+    </header>
+
+    <main>
+      <section class="intro-section" aria-labelledby="page-title">
+        <div class="eyebrow"><span></span>企业法务智能工具</div>
+        <h1 id="page-title">AI 合同风险识别</h1>
+        <p class="intro-lead">上传合同，快速获得清晰可执行的审查意见</p>
+        <p class="intro-copy">系统可以提取合同内容、识别风险、检查法律引用，并生成修改建议，帮助你在签署前快速定位需要关注的条款。</p>
+        <div class="process-steps" aria-label="审查流程">
+          <div class="step active" data-step="1"><span class="step-index">01</span><span><b>提取合同内容</b><small>识别主体与关键条款</small></span></div>
+          <div class="step" data-step="2"><span class="step-index">02</span><span><b>查询企业信息</b><small>核对主体与签约信息</small></span></div>
+          <div class="step" data-step="3"><span class="step-index">03</span><span><b>审查合同条款</b><small>定位风险与履约影响</small></span></div>
+          <div class="step" data-step="4"><span class="step-index">04</span><span><b>生成审查报告</b><small>整理建议与报告链接</small></span></div>
+        </div>
+      </section>
+
+      <div id="global-error" class="alert error" hidden role="alert"></div>
+      <div id="global-success" class="alert success" hidden role="status"></div>
+
+      <section class="workspace-grid">
+        <div class="main-column">
+          <section class="panel submit-panel" aria-labelledby="submit-title">
+            <div class="panel-heading">
+              <div><span class="section-kicker">STEP 01</span><h2 id="submit-title">提交合同</h2></div>
+              <span class="required-note">带 * 为必填项</span>
+            </div>
+            <form id="review-form" novalidate>
+              <div class="form-grid">
+                <label class="field"><span>合同类型 <em>*</em></span><select id="contract-type"><option>采购合同</option><option>销售合同</option><option>服务合同</option><option>劳动合同</option><option>保密协议</option><option>其他合同</option></select></label>
+                <label class="field"><span>审查立场 <em>*</em></span><select id="review-stance"><option>甲方</option><option>乙方</option><option>中立</option></select></label>
+              </div>
+              <fieldset class="field-group"><legend>重点审查内容 <em>*</em></legend><div class="check-grid" id="focus-areas"><label class="check-option"><input type="checkbox" value="付款与结算" checked /><span>付款与结算</span></label><label class="check-option"><input type="checkbox" value="违约责任" checked /><span>违约责任</span></label><label class="check-option"><input type="checkbox" value="知识产权" /><span>知识产权</span></label><label class="check-option"><input type="checkbox" value="交付验收" /><span>交付验收</span></label><label class="check-option"><input type="checkbox" value="解除终止" /><span>解除终止</span></label></div></fieldset>
+              <label class="field"><span>补充审查要求 <small>选填</small></span><textarea id="extra-requirements" rows="3" placeholder="例如：重点关注付款条件、自动续约和数据合规责任……"></textarea></label>
+
+              <div class="submission-divider"><span>合同内容</span><i></i></div>
+              <div class="upload-zone" id="upload-zone" tabindex="0" role="button" aria-label="上传合同文件">
+                <input id="file-input" type="file" accept=".pdf,.doc,.docx,.txt,.md,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown" hidden />
+                <div class="upload-icon" aria-hidden="true">↑</div>
+                <div class="upload-title">点击上传或将文件拖到这里</div>
+                <div class="upload-hint">支持 PDF、Word、TXT、MD，单个文件不超过 10MB</div>
+                <div id="file-meta" class="file-meta" hidden></div>
+              </div>
+              <div class="or-divider"><span>或直接粘贴合同文本</span></div>
+              <textarea id="contract-text" class="contract-textarea" rows="9" placeholder="请粘贴合同全文，或先上传合同文件……"></textarea>
+              <div id="input-error" class="inline-error" hidden></div>
+              <div class="form-actions"><button type="button" class="button secondary" id="reset-button">重置</button><button type="submit" class="button primary" id="submit-button"><span class="button-icon">✦</span>开始智能审查</button></div>
+            </form>
+          </section>
+
+          <section class="panel loading-panel" id="loading-panel" hidden aria-live="polite">
+            <div class="loading-top"><div class="loading-spinner"></div><div><h2>正在智能审查</h2><p id="loading-message">正在提取文本并逐项分析合同条款，请稍候</p></div><span id="loading-percent">25%</span></div>
+            <div class="loading-track"><span id="loading-bar"></span></div>
+            <div class="loading-list"><div class="loading-item current" data-loading-step="1"><span></span>提取合同内容</div><div class="loading-item" data-loading-step="2"><span></span>查询企业信息</div><div class="loading-item" data-loading-step="3"><span></span>审查合同条款</div><div class="loading-item" data-loading-step="4"><span></span>生成审查报告</div></div>
+          </section>
+
+          <section class="panel results-panel" id="results-panel" hidden aria-labelledby="results-title">
+            <div class="results-heading"><div><div class="completed-label"><span>✓</span>审查完成 <span id="result-source" class="result-source" hidden></span></div><h2 id="results-title">审查结果</h2></div><button class="text-button" id="copy-all-button"><span aria-hidden="true">⧉</span>复制全部意见</button></div>
+            <div id="demo-notice" class="demo-notice" hidden><span>演示</span><p>当前为演示结果。配置服务端扣子密钥后，提交将返回真实工作流结果。</p></div>
+            <div class="summary-grid"><div class="metric-card"><span class="metric-label">审查意见</span><strong id="total-count">0</strong><small>条需要关注</small></div><div class="metric-card danger"><span class="metric-label">高风险</span><strong id="high-count">0</strong><small>建议优先处理</small></div><div class="verification-card"><div><span class="metric-label">法律引用核验</span><strong id="legal-status">待返回</strong></div><p id="legal-summary"></p></div><div class="verification-card"><div><span class="metric-label">企业信息核验</span><strong id="enterprise-status">待返回</strong></div><p id="enterprise-summary"></p></div></div>
+            <div class="result-toolbar"><div><h3>审查意见 <span id="visible-count">0</span></h3><p>按风险等级查看需要处理的条款</p></div><div class="filter-tabs" role="tablist"><button class="filter-tab active" data-filter="all" role="tab">全部 <span id="all-filter-count">0</span></button><button class="filter-tab" data-filter="high" role="tab">高风险 <span id="high-filter-count">0</span></button><button class="filter-tab" data-filter="medium" role="tab">中风险 <span id="medium-filter-count">0</span></button><button class="filter-tab" data-filter="low" role="tab">低风险 <span id="low-filter-count">0</span></button></div></div>
+            <div id="opinions-list" class="opinions-list"></div>
+            <div id="empty-opinions" class="empty-state" hidden>工作流未返回审查意见，请核对工作流输出格式或稍后重试。</div>
+            <div class="report-action" id="report-action"><div><strong>工作流输出的飞书链接</strong><span id="report-helper">直接打开扣子工作流返回的 URL</span></div><a id="feishu-link" class="button secondary" href="#" target="_blank" rel="noreferrer">↗ 打开工作流输出 URL</a></div>
+          </section>
+        </div>
+
+        <aside class="side-column">
+          <section class="panel history-panel" aria-labelledby="history-title"><div class="side-heading"><div><span class="section-kicker">RECENT</span><h2 id="history-title">历史记录</h2></div><button id="clear-history" class="icon-button" title="清空记录" aria-label="清空记录">⌫</button></div><div id="history-list" class="history-list"></div><div id="history-empty" class="side-empty"><span class="history-icon">◷</span><p>完成一次审查后<br />记录会显示在这里</p></div></section>
+          <section class="side-note"><span class="note-icon">i</span><div><strong>审查提示</strong><p>AI 意见用于辅助决策，正式签署前请结合交易背景并由专业人士复核。</p></div></section>
+        </aside>
+      </section>
+    </main>
+    <footer class="footer"><span>合同审查工作台</span><span>安全处理 · 仅用于辅助审查</span></footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="config-modal" hidden>
+    <section class="config-modal" role="dialog" aria-modal="true" aria-labelledby="config-title">
+      <div class="modal-header"><div><span class="section-kicker">SERVER CONFIG</span><h2 id="config-title">配置扣子秘钥</h2></div><button class="icon-button" id="close-config" type="button" title="关闭配置窗口" aria-label="关闭配置窗口">×</button></div>
+      <p class="config-description">秘钥只会提交到本机服务端并保存到项目根目录的 `.env` 文件，不会回显到网页，也不会写入浏览器缓存。</p>
+      <form id="config-form" novalidate>
+        <label class="field"><span>工作流 ID <em>*</em></span><input id="config-workflow-id" type="text" value="7672238350300119040" inputmode="numeric" autocomplete="off" /></label>
+        <label class="field"><span>个人访问密钥 <em>*</em></span><input id="config-pat" type="password" placeholder="请输入 pat_ 开头的密钥" autocomplete="new-password" /></label>
+        <label class="field"><span>扣子接口地址</span><input type="url" value="https://api.coze.cn/v1/workflow/run" readonly /></label>
+        <div id="config-error" class="inline-error" hidden></div>
+        <div id="config-success" class="config-success" hidden>配置已保存，真实工作流调用已启用。</div>
+        <div class="form-actions"><button class="button secondary" id="cancel-config" type="button">取消</button><button class="button primary" id="save-config" type="submit"><span class="button-icon">✓</span>保存配置</button></div>
+      </form>
+    </section>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
